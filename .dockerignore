@@ -1,0 +1,52 @@
+# Directories
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Files
+*.user
+*.suo
+*.userprefs
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+.idea/
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Documentation
+README.md
+*.md
+
+# Secrets - never include in Docker image
+appsettings.Development.json
+appsettings.Local.json
+*.pfx
+*.key
+.env
+
+# Misc
+*.log
+*.tmp
+*~

@@ -1,0 +1,61 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: quizmock-postgres-prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-quizmock_prod}
+      POSTGRES_USER: ${POSTGRES_USER:-quizmock_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quizmock_admin} -d ${POSTGRES_DB:-quizmock_prod}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quizmock-prod-network
+    restart: always
+
+  # .NET Core API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quizmock-api-prod
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=${POSTGRES_DB:-quizmock_prod};Username=${POSTGRES_USER:-quizmock_admin};Password=${POSTGRES_PASSWORD}
+      - JwtSettings__SecretKey=${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+      - JwtSettings__Issuer=${JWT_ISSUER:-QuizMockApi}
+      - JwtSettings__Audience=${JWT_AUDIENCE:-QuizMockApiUsers}
+      - JwtSettings__ExpiryInMinutes=${JWT_EXPIRY_MINUTES:-60}
+      - AllowedOrigins=${ALLOWED_ORIGINS:-http://localhost:3000}
+    ports:
+      - "${API_PORT:-5000}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - quizmock-prod-network
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+volumes:
+  postgres_prod_data:
+    driver: local
+
+networks:
+  quizmock-prod-network:
+    driver: bridge

@@ -1,0 +1,15 @@
+## Test project specific ignores
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Code coverage
+coverage/
+*.cobertura.xml
+
+# Build
+bin/
+obj/

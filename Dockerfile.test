@@ -1,0 +1,13 @@
+# Dockerfile specifically for running tests
+FROM mcr.microsoft.com/dotnet/sdk:8.0
+
+WORKDIR /app
+
+# Copy project files
+COPY . .
+
+# Restore dependencies
+RUN dotnet restore
+
+# Run tests
+CMD ["dotnet", "test", "--logger", "console;verbosity=normal"]

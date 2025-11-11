@@ -1,0 +1,52 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: quizmock-postgres
+    environment:
+      POSTGRES_DB: quizmock
+      POSTGRES_USER: quizmock_user
+      POSTGRES_PASSWORD: quizmock_password_change_in_production
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quizmock_user -d quizmock"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quizmock-network
+
+  # .NET Core API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: quizmock-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=quizmock;Username=quizmock_user;Password=quizmock_password_change_in_production
+      - JwtSettings__SecretKey=SuperSecretKeyForJWTMustBeAtLeast32CharactersLong!ChangeInProduction
+      - JwtSettings__Issuer=QuizMockApi
+      - JwtSettings__Audience=QuizMockApiUsers
+      - JwtSettings__ExpiryInMinutes=60
+    ports:
+      - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - quizmock-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  quizmock-network:
+    driver: bridge

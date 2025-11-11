@@ -1,0 +1,12 @@
+services:
+  # Test runner service
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: quizmock-tests
+    volumes:
+      - .:/app
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Testing
+    command: dotnet test --logger "console;verbosity=normal"
